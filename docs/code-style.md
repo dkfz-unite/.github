@@ -1,6 +1,6 @@
 # Code style and principles
 
-Last updated: 2026-10-12.
+Last updated: 2026-10-19.
 
 How the UNITE team writes code. The rules come from the owner and are updated
 regularly; when existing code differs, follow these rules in new and changed
@@ -27,6 +27,14 @@ in `.editorconfig`; follow it by hand.
 - **Common sense first.** Follow SOLID and KISS, but UNITE is a relatively small
   project with a small team, not an enterprise system. Write what makes sense;
   leave out patterns, layers and abstractions that only add ceremony.
+- **Think one step ahead.** When designing a method or model, consider existing
+  callers and plausible nearby uses, not just the immediate call site. Choose
+  names, parameter semantics and responsibility boundaries that make those uses
+  convenient with little extra complexity. Keep shared models general and put
+  specific rules where they belong. Preserve explicit behavior and current
+  requirements; add flexibility when its likely use is clear and its cost is
+  small. Do not build speculative features, frameworks or extra layers for
+  imagined distant needs. Let concrete needs justify further extension.
 - **Abstractions where they pay off**, and not deep. Prefer one clear level of
   abstraction over chains of interfaces and base classes.
 - **Look for global patterns.** When the same logic is used, or is going to be

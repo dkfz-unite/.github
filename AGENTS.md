@@ -87,6 +87,31 @@ relative to this repository, even when working in a sibling checkout.
 
 Follow [Code style and principles](docs/code-style.md) for new and changed code.
 
+- Make the smallest clear change that satisfies the task. Reuse existing methods
+  and keep working expressions and control flow where they already meet the
+  requirements. When adding an option to a proxy mapping, for example, keep its
+  path match and rewrite if they already serve the requested behavior.
+- Check `Unite.Essentials` for existing helpers before writing custom logic.
+  For collections, use `IsEmpty()` for null or empty and `IsNotEmpty()` for a
+  collection with at least one element.
+- Keep `if` conditions easy to read. Prefer plain comparisons and guard clauses
+  when a pattern is hard to read. As a rule of thumb, split conditions with more
+  than three checks into separate guards or small, related groups. Use one guard
+  per step when checks build on each other, as in redirect URI validation.
+- Put each awaited call on its own statement. If the call returns a value you
+  need, assign it to a named variable and use that variable in conditions,
+  method arguments, or returns. For example, assign `var id = await GetId();`
+  and then call `DoWork(id);`.
+- Tie each new abstraction, option, or branch to a current requirement or a
+  verified problem. Before handing off, review the diff and remove rewrites and
+  cleanup unrelated to the requested change.
+- Take time to choose names that describe what values represent, what methods
+  do, and what classes and modules own. Use established UNITE terminology and
+  design APIs so common calls make sense at the call site.
+- Review the change from the next maintainer's point of view. Consider how much
+  context a developer or agent will need to understand the behavior and change
+  it safely. Prefer direct control flow and keep related behavior together to
+  reduce that burden as the code evolves.
 - Normalize text identifiers and references to lowercase wherever possible
   (for example resource names, formats and URLs in submission models), and
   work only with lowercase values in code. This is deliberate: UNITE does not

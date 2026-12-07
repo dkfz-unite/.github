@@ -145,13 +145,9 @@ whenever the queue empties, so it is not a hard global limit. A refused task is
 picked up again immediately, without backoff. Individual runner capacity is a
 separate limit; if `UNITE_PROCESS_LIMIT` is unset, a runner never refuses.
 
-The base capacity-retry protocol is verified, but **Scell does not retry**: its
-`Process` deletes the downloaded sample directories and attempts archiving
-regardless of the remote result. On a busy-runner refusal the inputs are
-deleted, archiving throws because `result.data.h5ad` is missing, and the task
-becomes `Failed`. DM and PCAM guard their postprocessing on success. This
-contradicts the rule that a busy runner means "try again later" (see below)
-and is tracked in Jira.
+The base capacity-retry protocol is verified. Methods that postprocess guard
+it on success (e.g. CEDP, Scell, DM, PCAM), so a busy-runner refusal keeps the
+prepared inputs for the next attempt.
 
 Phase result messages (the runner response body, CEDP validation warnings) are
 returned in `AnalysisTaskResult.Message` but not written to the task; the only
@@ -239,9 +235,11 @@ Conventions are emerging: `data.tsv` for prepared measurements, `metadata.tsv`
 for sample/group associations, and `samples.tsv` for sample metadata are
 examples, not mandatory filenames or universal schemas. The base service
 defines `input/`, `output/`, `input/options.json` and `analysis.zip`, but only
-CEDP and CNV profiles use that layout. The other methods write to the working
-directory root and archive `results.zip` (DEG, DEP, UMAPP) or `output.zip`
-(DM, PCAM, Scell, GAF).
+CEDP, CNV profiles and Scell use that layout. The other methods write to the
+working directory root and archive `results.zip` (DEG, DEP, UMAPP) or
+`output.zip` (DM, PCAM, GAF). The base service still creates empty `input/` and
+`output/` directories for them, so a runner must not treat every subdirectory
+of the working directory as input.
 
 ### Runner contracts (local runner repositories)
 
@@ -292,9 +290,12 @@ Scell (`SCELL`, scRNA dataset creation) receives dataset criteria, downloads
 single-cell resources for the resolved samples, and builds an AnnData dataset.
 It can be long-running and produce a file of gigabyte scale.
 
-The reviewed output contract uses `result.data.h5ad`, `result.meta.json`, and
-`output.zip`. Scell removes downloaded per-sample directories after processing;
-the current archive writer includes the resulting dataset and result metadata.
+Scell follows the `input/`/`output/` layout: sample resources in
+`input/samples/<sample>/`, `input/metadata.tsv`, optional
+`input/annotations.tsv` and `input/options.json`; the runner writes
+`output/result.data.h5ad` and `output/result.meta.json`. After successful
+processing the service removes `input/samples` and archives the remaining
+input and output files to `analysis.zip`.
 Do not apply an ordinary method's TSV/Plotly contract to this result.
 
 The owner runs a local Cell-x-Gene fork for display. Its original local-use

@@ -1,7 +1,7 @@
 # UNITE project overview
 
 Status: purpose, audience, and core domain explained by the owner; onboarding
-continues. Last updated: 2026-10-12.
+continues. Last updated: 2026-10-30.
 
 ## Purpose
 
@@ -48,8 +48,11 @@ specimen-level data. Repeated uploads merge or replace results rather than
 expose parallel result runs; the intended merge/replace behavior per result
 kind is in the [domain model](domain.md#intentional-constraints).
 
-The sample's current `Analysis` means primary assay; renaming it to Primary
-Assay is planned. It is distinct from a downstream analysis of a dataset.
+The sample's shared entity property `Analysis` means primary assay. Omics
+feed's `replacement1` branch uses `Assay` in its payloads and repositories;
+shared entities and existing HTTP field names retain `Analysis` naming. See
+[digital samples and results](domain.md#digital-samples-and-results).
+The primary assay is distinct from a downstream analysis of a dataset.
 A donor's membership in any public project makes its data visible, including
 when it also belongs to a private project.
 

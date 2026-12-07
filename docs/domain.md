@@ -1,6 +1,6 @@
 # UNITE domain model
 
-Last updated: 2026-10-12.
+Last updated: 2026-10-30.
 
 The domain rules below were explained by the project owner during onboarding.
 Selected local code references corroborate parts of the model; they do not
@@ -154,10 +154,13 @@ In the current code, its required `AnalysisId` points to `Omics.Analysis`, which
 describes the **primary assay**, for example WGS or WES. It does not describe a
 variant-calling analysis or an analysis a user runs on a saved dataset.
 
-The owner and a colleague plan to rename this concept to **Primary Assay**.
-This document explains that intended terminology; the code and API still use
-`Analysis`, `AnalysisId`, and `analysis_type`. No rename has been performed as
-part of onboarding.
+The domain term is **primary assay**. In omics feed's `replacement1` branch,
+data payloads and repositories use `AssayModel`, `AssayRepository` and
+`SampleModel.Assay`; Web sample models use `AssayType`, `AssayDate` and
+`AssayDay`. Shared SQL entities still use `Analysis` and `AnalysisId`, and the
+HTTP fields remain `analysis_type`, `analysis_date` and `analysis_day`.
+This is a feed-level rename, not a shared schema or API-field migration. See
+[typed feed payloads](https://github.com/dkfz-unite/unite-feed-omics/blob/replacement1/Docs/submission-flow.md#typed-data-payloads-and-writers).
 
 Depending on the modality and experiment, a sample can provide:
 
@@ -223,15 +226,20 @@ The owner explained the following simplification:
    data, rather than parallel assay-specific result sets. "One set" does not
    mean only one variant, profile entry, or measurement.
 4. Repeated uploads merge or replace the relevant data rather than expose
-   multiple alternative result runs. Owner-confirmed intent (2026-10-07):
+   multiple alternative result runs. Owner-confirmed rules, updated 2026-10-30:
    - sample metadata: **upsert**: new samples are created, provided fields are
      updated, missing fields stay untouched; the submission endpoints cannot
      clear a value;
-   - SM: **merged**, because SNVs and INDELs usually arrive as two independent
-     uploads;
+   - SM: **replaced within the submitted `entries_scope`** (`SNV`, `INS`, `DEL`,
+     `MNV`). Separate SNV and INDEL callers send `SNV` and `INS, DEL`
+     respectively. Omitted, null or empty scope replaces all SM types for the
+     target sample. Every incoming entry must be within the declared scope;
    - CNV, SV and CNV profiles: **replaced** per sample;
    - bulk gene expression and protein expression: replaced per sample;
-   - resources (files): **upsert**, because files can be uploaded separately;
+   - resources (files): **upsert**. Request validation can require a complete
+     bundle: MethArray IDAT resources must contain a matching red/green pair,
+     and 10x expression results require matrix, features and barcodes together.
+     Metadata-only sample submissions remain valid;
    - lists attached to an entity (donor studies and treatments, specimen
      interventions, drug screenings, radiomics features): **replaced** when
      provided, kept when omitted (owner-confirmed 2026-10-12);
@@ -240,16 +248,17 @@ The owner explained the following simplification:
      project; omitted projects leave assignments unchanged (owner, 2026-10-12;
      tracked in Jira).
 
-   A general switch to "replace" for everything except SM is under
-   consideration (Jira, Improvements and Ideas).
+   The omics replacement rules are implemented on `unite-feed-omics`
+   `replacement1`; complete IDAT/10x validation was committed as `e650916`.
+   This is verified branch behavior, not confirmation that a deployment runs
+   that revision. See [submission flow](https://github.com/dkfz-unite/unite-feed-omics/blob/replacement1/Docs/submission-flow.md).
 
-   Deleting individual values or results through submissions is not supported
-   and has not been needed: quality control happens before data reaches the
-   portal. Whole entries (donor, project, image, specimen) can be deleted
-   through the feeds' `DELETE` endpoints, which the portal offers to users with
-   `Data.Write`. Current code differs for CNV and SV,
-   which are still merged like SM, and for CNV profiles, which are upserted per
-   chromosome arm (tracked in Jira). Single-cell data has not been checked.
+   Entry submissions must remain nonempty; an empty upload is not a delete
+   command. Replacement removes stored associations absent from the new set.
+   An SM scope can also clear a declared type that has no incoming entries,
+   provided the overall upload is nonempty. Whole entries (donor, project,
+   image, specimen) can be deleted through the feeds' `DELETE` endpoints, which
+   the portal offers to users with `Data.Write`.
 
 This restriction is intentional: representing multiple same-type samples and
 competing result runs would substantially complicate the system. Do not expand
@@ -257,8 +266,9 @@ this model to track parallel samples or runs without an explicit domain change.
 This statement does not establish anything about internal audit/history storage.
 
 The DNASeq/WGS/WES boundary and specimen-level result uniqueness were explicitly
-confirmed by the owner. The grouping of other assay subtypes and the exact
-merge/replace behavior will be documented with the relevant feed workflows.
+confirmed by the owner. The grouping of other assay subtypes still needs
+separate verification. Result replacement rules are described above and in
+the relevant feed workflows.
 
 ## Implementation verification notes
 
@@ -296,7 +306,7 @@ Reviewed in the local working checkouts during onboarding:
 - [Sample lookup](https://github.com/dkfz-unite/unite-feed-omics/blob/main/Unite.Omics.Feed/Data/Repositories/SampleRepository.cs): `Find` and `FindOrCreate` identify and reuse a sample by its donor/specimen and assay type.
 - [Assay type enum](https://github.com/dkfz-unite/unite-data/blob/main/Unite.Data/Entities/Omics/Analysis/Enums/AnalysisType.cs): WGS and WES are distinct values. Enum membership alone does not establish end-to-end modality support.
 - [DNA sample endpoint](https://github.com/dkfz-unite/unite-feed-omics/blob/main/Unite.Omics.Feed.Web/Controllers/Dna/SampleController.cs): WGS and WES are accepted assay subtypes.
-- [CNVProfile endpoint](https://github.com/dkfz-unite/unite-feed-omics/blob/main/Unite.Omics.Feed.Web/Controllers/Dna/CnvProfileController.cs): accepts WGS, WES, and MethArray.
+- [CNV profile endpoint](https://github.com/dkfz-unite/unite-feed-omics/blob/replacement1/Unite.Omics.Feed.Web/Controllers/Dna/CnvpController.cs): accepts WGS, WES, and MethArray.
 - [CNV profile repository](https://github.com/dkfz-unite/unite-feed-omics/blob/main/Unite.Omics.Feed/Data/Repositories/Dna/Cnv/ProfileRepository.cs) and [mapper](https://github.com/dkfz-unite/unite-data/blob/main/Unite.Data.Context/Mappers/Omics/Analysis/Dna/Cnv/ProfileMapper.cs): current sample-keyed storage and update paths.
 - [SM submission documentation](https://github.com/dkfz-unite/unite-feed-omics/blob/main/Docs/models-dna-sm.md): current general term is simple mutations.
 

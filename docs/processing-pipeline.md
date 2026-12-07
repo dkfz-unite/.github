@@ -1,6 +1,6 @@
 # Submission processing, annotation, and indexing
 
-Last updated: 2026-10-07.
+Last updated: 2026-10-30.
 
 This follows [data ingestion and review](data-ingestion.md). The owner explained
 the pipeline, submission retry/retention, and variant indexing rules; selected
@@ -131,15 +131,26 @@ This rule concerns CNV variant records, not an exclusion of all CNVProfiles or
 all variants without consequences. Search indexes are a selected projection
 of SQL data; SQL persistence does not guarantee an Elasticsearch document.
 
-The reviewed SM submission handler also creates indexing tasks directly for
-some entries of existing variants. The route above describes new variants;
-repeat-upload behavior will be covered in a later modality-specific review.
+The route above describes new variants. In omics feed's `replacement1`,
+replacement writers also collect variant IDs from removed associations and
+union them with incoming IDs in the audit. Handlers pass those IDs through the
+existing indexing task services once after writing. Reindexing updates specimen
+links or removes a variant document when no sample associations remain; the
+shared variant SQL record can still be used by other samples. CNV-profile
+audits retain removed profile IDs for index cleanup.
+
+Variant task population schedules related genes and proteins as well as
+variants and their related sample context. Protein scheduling was added in
+commit `3c08422`; check the deployed revision before assuming it is active.
+Full per-sample expression replacement uses the existing audit/task route,
+without a separate replacement indexing service. See
+[typed feed writers](https://github.com/dkfz-unite/unite-feed-omics/blob/replacement1/Docs/submission-flow.md#typed-data-payloads-and-writers).
 
 ## Omics: CNV profiles
 
-`CnvProfileSubmissionHandler` (`DNA_CNVP`, `Prepared`) writes profiles and
+`DnaCnvpSubmissionHandler` (`DNA_CNVP`, `Prepared`) writes profiles and
 creates CNV-profile indexing tasks directly, without an annotation stage.
-`CnvProfilesIndexingHandler` runs in the omics `IndexingWorker`. Since commit
+`CnvpsIndexingHandler` runs in the omics `IndexingWorker`. Since commit
 `98cb73e` (2026-08-14) the omics full reindex also covers the CNV-profile index.
 
 ## Omics: gene and protein expression

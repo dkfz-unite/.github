@@ -251,12 +251,20 @@ exercise different code versions.
 Deploying the containers does not populate their reference data automatically.
 The owner performs these additional setup steps separately:
 
-- From `programs/mysql/`, run `sh download-cache.sh`, `sh extract-cache.sh`,
+- From `applications/unite-ensembl-data/`, run `sh download-cache.sh`, `sh extract-cache.sh`,
   and `sh install-cache.sh`. Download selects required Ensembl core tables;
   install imports schema/data into the local MySQL server
   (`homo_sapiens_core_116_37` or `homo_sapiens_core_116_38`). Both builds have
   the same core schema and tables in release 116. Compose currently pins `mysql:5.6` on
-  `linux/amd64` and mounts `cache/` separately from the database data volume.
+  `linux/amd64` with only the persistent `mysql.data` volume. The import script
+  runs a temporary MySQL client container on the `unite` network, with the
+  application's `cache/` and `migrations/` mounted read-only. It imports into
+  the running server and removes the client container when finished.
+  `programs/mysql/` manages the database server; Ensembl Data owns the import
+  scripts and SQL adjustments. Existing installations move their old
+  `programs/mysql/cache/` directory to the application folder when reusing
+  downloaded reference files; installed databases stay in `mysql.data` and
+  do not need another import.
 - From `applications/unite-ensembl-vep/`, run `sh download-cache.sh` and
   `sh extract-cache.sh`. They download the indexed VEP cache, the only cache
   type published since release 114. The local `data/` directory is mounted as
@@ -313,7 +321,7 @@ that the reviewed `scripts/deploy.sh` starts Data Source. Its responsibility is 
 - Composer's [Docker publication workflow](https://github.com/dkfz-unite/unite-composer/blob/main/.github/workflows/docker-images.yml).
 - Composer's [package and commented local-project references](https://github.com/dkfz-unite/unite-composer/blob/main/Unite.Composer/Unite.Composer.csproj).
 - [unite-data NuGet publication](https://github.com/dkfz-unite/unite-data/blob/main/.github/workflows/publish-nuget.yml) and [unite-indices NuGet publication](https://github.com/dkfz-unite/unite-indices/blob/main/.github/workflows/publish-nuget.yml).
-- [MySQL installation](https://github.com/dkfz-unite/unite-env/blob/main/programs/mysql/README.md) and [VEP cache download](https://github.com/dkfz-unite/unite-env/blob/main/applications/unite-ensembl-vep/download-cache.sh).
+- [MySQL installation](https://github.com/dkfz-unite/unite-env/blob/main/programs/mysql/README.md), [Ensembl Data setup](https://github.com/dkfz-unite/unite-env/blob/main/applications/unite-ensembl-data/README.md), and [VEP cache download](https://github.com/dkfz-unite/unite-env/blob/main/applications/unite-ensembl-vep/download-cache.sh).
 
 The main installation/deployment and shared-library development workflows are
 understood. The model/mapping split and SQL migration workflow are covered in

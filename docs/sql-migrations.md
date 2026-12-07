@@ -66,9 +66,8 @@ corresponding migration project through either of the owner's usual paths:
 `Unite.Identity.Data.Migrations` references `Unite.Identity.Data`. Check the
 selected dependency before generating a migration. The migration project and
 application services can otherwise use different model versions. For example,
-on 2026-10-07 domain migrations pin `Unite.Data.Context` 12.10.20 while the
-library is at 12.10.33; the entities and mappers have not changed since 12.10.20,
-so the schema is equivalent. Identity migrations and library are both at 4.3.0.
+on 2026-11-30 domain migrations and the library both pin `Unite.Data.Context`
+12.11.0. Identity migrations and library are both at 4.3.0.
 
 Latest migrations (2026-10-07): domain `20260812084253_DataUserProject`
 (project users and `IsPublic`), identity `20261005091108_Activity` (activity

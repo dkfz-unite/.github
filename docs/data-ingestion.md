@@ -1,6 +1,6 @@
 # Data ingestion and review
 
-Last updated: 2026-10-07.
+Last updated: 2026-10-30.
 
 The project owner described this workflow during onboarding. Selected code paths
 corroborate the main stages; this is not a complete audit of every feed or format.
@@ -51,6 +51,11 @@ The service discovers data, associates metadata, submits to the appropriate
 feed API, and hosts source files when only references should be integrated.
 It does not replace feed validation, review, or domain integration.
 
+Resource grouping and SM scope forwarding below were verified on the Data
+Source `scope` branch, commit `252ea60`. Complete bundle validation was verified
+on omics feed's `replacement1`, commit `e650916`. These are committed changes;
+check the deployed versions before assuming the installation uses them.
+
 ### Deployment and data access
 
 The owner confirmed that Data Source can run on the portal server or separately
@@ -65,12 +70,11 @@ resource files over HTTP for analysis preparation. Co-location and remote
 placement use the same integration model.
 
 The owner deploys Data Source through `unite-env/plugins/unite-data-source`.
-That directory is not present in the currently reviewed local `unite-env`
-checkout. A separate `unite-data-source-env` repository contains the plugin's
-Compose and deploy/build scripts, intended for placement under `plugins/`.
-Selected scripts/mounts are now reviewed in the
-[Repository map](repository-map.md#installation-and-migrations); actual standalone
-deployment and advertised resource reachability remain to be checked. See also
+The actual installation can be a separate checkout from the `unite-env` source
+repository. Inspect the installation's scripts and mounts when running local
+checks. A separate `unite-data-source-env` repository contains the plugin's
+Compose and deploy/build scripts for placement under `plugins/`. See the
+[Repository map](repository-map.md#installation-and-migrations) and
 [Deployment and development](deployment-and-development.md).
 
 ### Discovery and sample sheets
@@ -118,6 +122,15 @@ The reviewed result handling distinguishes standard readers, `cmd/` custom
 readers, and blank readers for resource hosting. Sample-resource entries are
 also hosted. Integration mode is not uniformly determined by modality alone.
 
+Resource rows are grouped within each sheet and data type by shared submission
+metadata, declared with `[GroupKey]` on `SampleFile` and `ResultFile`. Paths and
+file formats stay outside the key. Each group sends one `resources.tsv` with
+all its resource records, each retaining its own name, format and URL. Different
+metadata produces separate groups. Entry files with readers, including SNV and
+INDEL files, remain separate uploads. SM rows forward optional comma-separated
+`entries_scope`; scope is not inferred from file contents or filenames. See
+[resource grouping](https://github.com/dkfz-unite/unite-data-source/blob/scope/Docs/types.md#resource-grouping).
+
 ### Current scheduling and tracking
 
 The reviewed worker waits five seconds after startup, runs discovery, and waits
@@ -130,23 +143,54 @@ Persistent caches record:
 - `error-files.tsv`: paths whose discovery/submission handling failed.
 - `host-files.tsv`: resource keys mapped to file paths.
 
-Reviewed upload paths skip files in either the found or error cache. Successful
-upload means acceptance of a submission, not approval, completed integration, or
-completed indexing.
+Successful upload means acceptance of a submission, not approval, completed
+integration, or completed indexing. Caches remain keyed only by relative path;
+no content hash or modification-time check is implemented.
 
-The caches are keyed only by relative path, with no content hash or
-modification-time check. A path in either cache is skipped until its entry is
-removed by hand, so a changed file or a failed upload is not retried
-automatically. Rejecting a submission in Composer changes only the SQL task and
-does not touch these caches. Each upload of a sample or resource generates a new
-GUID key appended to `host-files.tsv`. Resubmission is done manually by an
-administrator, by removing the path from the cache (owner, 2026-10-12). This is
-fine for omics files, which almost never change; direct data sheets such as
-donors may change and are also handled manually for now. Change detection for
-data sheets and a management UI for Data Source, installable as a portal
-plugin, are planned (Jira, Improvements and Ideas).
+Direct data sheets and individual entry files are skipped when their paths
+appear in the found or error cache. Resource groups are skipped when all
+members are in the found cache or any member is in the error cache. Otherwise,
+the entire listed group is submitted, including previously uploaded members.
+Existing hosted keys and URLs are reused by relative path; new files get new
+GUID keys. Success records all members in the found/host caches after the
+request is accepted. A failed grouped request records all members in the error
+cache and creates no new found/host entries for that request.
+
+Editing a file or its sheet metadata alone does not trigger resubmission. To
+retry a resource group, clear its members' error-cache entries and remove at
+least one member from the found cache if all are present. Clear an individual
+file's applicable found/error entries to resubmit it. Rejecting a submission
+in Composer does not change these caches.
+
+Automatic change detection remains proposed (UND-1078). The owner wants to
+compare with the last successfully submitted state, without keeping history,
+and treat a resource bundle as one submission. Fingerprinting is undecided:
+size and modification time are inexpensive but may differ between server
+copies; checksums require reading the complete files and are not supplied by
+the owner's servers. Do not describe checksum tracking as implemented. The
+Data Source management UI is a separate planned portal plugin (UND-1079).
 
 ## Feed validation and data review
+
+### OMICS request validation
+
+Omics distinguishes sample metadata uploads (resources optional), analysis
+data uploads (nonempty entries required) and analysis resource uploads
+(nonempty resources required). Multipart forms are read and converted into
+the same models used for JSON, then validated before staging. Concrete
+controllers select the converters, readers and model validators; specialized
+validators extend base sample, data or resource rules. File-reading failures
+produce a general format error; domain validation stays in model validators.
+
+MethArray sample uploads can contain metadata alone. When IDAT resources are
+provided, one matching `*_Red.idat`/`*_Grn.idat` pair is required in the same
+request, with format `idat`. Single-cell and single-nucleus 10x result uploads
+require `matrix.mtx.gz` (`mtx`), `features.tsv.gz` (`tsv`) and `barcodes.tsv.gz`
+(`tsv`) together. The feed checks names and formats, not remote file contents.
+These rules apply to both JSON and converted forms. See
+[submission flow](https://github.com/dkfz-unite/unite-feed-omics/blob/replacement1/Docs/submission-flow.md).
+
+### Review and integration
 
 The standard owner-described path is:
 
@@ -217,9 +261,9 @@ Reviewed locally; `main` links aid navigation and may omit unpushed changes.
 
 ## Questions and follow-up topics
 
-1. What is the intended procedure for changed files, failed uploads, and
-   submissions rejected after successful upload? Current cache behavior is
-   described above; the operational procedure needs the owner.
+1. Automatic change detection is proposed; fingerprinting across cluster
+   servers and retry behavior still need agreement. Manual cache clearing is
+   the current resubmission procedure, including after a review rejection.
 2. How is access to hosted resources controlled in deployment? Under review
    with the owner; check the private issue tracker before changing it.
 3. Main worker, annotation, and indexing routes, submission retry/retention,
