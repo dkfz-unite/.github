@@ -171,7 +171,7 @@ Selected implementation details:
 - `AccountService.Delete` invokes user-data cleanup before deleting the user.
   Inactive-account cleanup calls that same account-deletion method.
   Admin deletion (`DELETE api/user/{id}`) currently removes only the user row,
-  leaving datasets and analyses (tracked in Jira).
+  leaving datasets and analyses (dkfz-unite/unite-tracking#84).
 - `UserDataService` removes the user's Mongo dataset/analysis records and
   corresponding SQL analysis tasks, matching record `UserId` against email.
 - The portal's explicit delete-account flow first calls Composer's dataset
@@ -184,7 +184,7 @@ so inactivity cleanup leaves analysis files behind. The portal path deletes
 files through Analysis, except CNV-profile directories (no branch in its
 cleanup). Identity also does not touch the domain database's `DataUser` and
 `ProjectUser` rows, which remain after account deletion; they should be
-removed too (owner, 2026-10-12; tracked in Jira). The
+removed too (owner, 2026-10-12; dkfz-unite/unite-tracking#83). The
 owner's intended behavior is complete removal of the account's datasets and
 analyses.
 
@@ -210,6 +210,6 @@ Reviewed locally; `main` links are navigation aids, not immutable revisions.
 ## Remaining questions
 
 The `unite-identity` repository was reviewed with the owner on 2026-10-12;
-defects found are tracked in Jira. Worker-token private-project scope is an
+defects found are tracked in dkfz-unite/unite-tracking. Worker-token private-project scope is an
 acknowledged open design decision. Complete account cleanup (analysis files,
-project memberships) is tracked in Jira.
+project memberships) is tracked in dkfz-unite/unite-tracking.

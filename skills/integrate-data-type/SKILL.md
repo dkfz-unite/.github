@@ -32,7 +32,7 @@ present the whole list at once. Cover at least:
    collection or a new one, connection point, stage order), statistics and
    availability flags, portal pages, genomic profile, datasets page, analyses.
 
-Check Jira ("Known Issues" and "Improvements and Ideas") for related issues and
+Search `dkfz-unite/unite-tracking` ("Known Issues", "Improvements and Ideas") for related issues and
 directions. Record every decision, with owner and date, in the relevant topic
 documents (usually `domain.md`, `data-ingestion.md`, `search-and-access.md`)
 before writing code.

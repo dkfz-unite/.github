@@ -141,27 +141,58 @@ changes need link and source-consistency checks, not a platform deployment.
 
 ## Track defects
 
-All dkfz-unite repositories, including this one, are public. Defects are
-tracked in the team's private Jira (`dkfz-unite.atlassian.net`, project
-UNITE-DEV, epic "Known Issues"), not in repository files.
+All dkfz-unite repositories, including this one, are public. Defects, tasks
+and ideas are tracked as issues in the team's private GitHub repository
+[`dkfz-unite/unite-tracking`](https://github.com/dkfz-unite/unite-tracking),
+not in repository files. The former Jira (project UNITE-DEV) is no longer used;
+each imported issue names its old `UND-` key in its description.
+
+In other repositories, refer to an issue as `dkfz-unite/unite-tracking#<number>`:
+a bare `#<number>` links to the current repository's own issues.
+
+Keep the workflow simple:
+
+- **Epics** are issues of type Feature with the label `epic`. An epic lists its
+  work as a checklist in its own description. The standing epics are:
+
+  | Epic | Label | For |
+  | --- | --- | --- |
+  | [Known Issues](https://github.com/dkfz-unite/unite-tracking/issues/37) | `known-issue` | confirmed defects |
+  | [Improvements and Ideas](https://github.com/dkfz-unite/unite-tracking/issues/35) | `improvement` | planned changes, refactorings, ideas, design directions |
+  | [Tech Debt](https://github.com/dkfz-unite/unite-tracking/issues/5) | `tech-debt` | technical debt |
+
+- **Add work as a checklist item** in the matching epic. Create a separate
+  issue only when the item needs its own description (a verified defect with
+  its code path, effect and fix, or a task to discuss), and list it in the
+  epic's checklist as `- [ ] #<number>`. Do not create sub-issues; the owner
+  links them when needed.
+- **A separate issue** gets its issue type (Bug, Task or Feature) and the
+  matching label (`bug`, `task`, `epic`), plus the label of its epic. Set the
+  type where the tool allows it (the GitHub MCP `issue_write` `type` field,
+  or the GitHub UI); the labels are always set, so filters work either way.
+  Add `security` to security-relevant issues and `critical` when the owner
+  says so or data is clearly exposed.
+
+Rules:
 
 - Never write security-sensitive findings (access-control gaps, unauthenticated
-  endpoints, data-exposure paths, exploitable configuration) into any repository
-  file, commit message, or pull request. Report them to the owner; after the
-  owner confirms, record them as a Bug under the Known Issues epic.
-- Record other confirmed defects there as well. Repository documentation may
-  describe current behavior neutrally, without pointing at weaknesses.
-- Before changing an area, check Jira for known issues that affect it. Do not fix
-  a known issue unless the task asks for it.
-- Planned changes, refactorings and ideas that are not defects go to the epic
-  "Improvements and Ideas" (UND-1059). Check it as well before changing an
-  area: it records the direction to follow (for example, grid analyses use
-  samples, regions and observations like the CNV profiles grid).
+  endpoints, data-exposure paths, exploitable configuration) into any public
+  repository file, commit message, or pull request. Report them to the owner;
+  after the owner confirms, record them in `unite-tracking` as a Bug with the
+  labels `bug`, `known-issue` and `security`.
+- Record other confirmed defects in Known Issues as well. Repository
+  documentation may describe current behavior neutrally, without pointing at
+  weaknesses.
+- Before changing an area, search `unite-tracking` for known issues that affect
+  it. Do not fix a known issue unless the task asks for it.
+- Check Improvements and Ideas as well before changing an area: it records the
+  direction to follow (for example, grid analyses use samples, regions and
+  observations like the CNV profiles grid).
 
 ## Skills
 
 Repeated procedures are skills in [`skills/`](skills): `log-defect` (record
-defects and ideas in Jira), `run-service-locally` (replace a container with a
+defects and ideas in `unite-tracking`), `run-service-locally` (replace a container with a
 local run), `publish-library` (version and publish a shared NuGet library,
 then update its consumers), `integrate-data-type` (plan and implement a new
 data type end to end), `add-analysis-method` (add or rework an analysis

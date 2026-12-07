@@ -41,8 +41,8 @@ document:
 6. Sample identifiers: use the names settled for the template; if still open,
    ask (see "Sample identifiers" in the analysis pipeline document).
 
-Check Jira ("Improvements and Ideas" and "Known Issues", component analysis)
-for related directions and defects.
+Search `dkfz-unite/unite-tracking` ("Improvements and Ideas" and "Known Issues")
+for related analysis directions and defects.
 
 ## Phase 2: implement
 
@@ -83,5 +83,5 @@ deploys.
 ## Notes
 
 - Grid-like results use samples, regions and observations, like the CNV
-  profiles grid (Jira improvements epic).
+  profiles grid (Improvements and Ideas, dkfz-unite/unite-tracking#35).
 - Add new findings about the template to the analysis pipeline document.

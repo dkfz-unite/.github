@@ -15,11 +15,11 @@ way**. Rules: `unite-meta/docs/code-style.md`; project rules:
 - Determine the scope: uncommitted changes, a branch against its base
   (`origin/dev`, or `origin/main` in repositories without `dev`), or a pull
   request. Read the whole diff.
-- Find the intent: the task, the Jira issue, the commit messages. If the intent
+- Find the intent: the task, the `unite-tracking` issue, the commit messages. If the intent
   is unclear, ask before judging.
 - Read the repository's `AGENTS.md` and the shared topic documents for the
-  area (domain, search and access, ingestion, analysis, ...). Check Jira
-  ("Known Issues", "Improvements and Ideas") for the area: a change may
+  area (domain, search and access, ingestion, analysis, ...). Search
+  `dkfz-unite/unite-tracking` ("Known Issues", "Improvements and Ideas") for the area: a change may
   conflict with a planned direction or touch a known defect.
 
 ## 2. Functionality (most important)
@@ -78,5 +78,5 @@ untouched code; older deviations are fixed when touched.
 - **Security findings** go only to the owner in the conversation, never into
   pull request comments, commit messages or repository files; afterwards
   follow the `log-defect` skill.
-- Do not change the code unless asked. Defects outside the change go to Jira
-  through `log-defect`, not into the review.
+- Do not change the code unless asked. Defects outside the change go to
+  `unite-tracking` through `log-defect`, not into the review.

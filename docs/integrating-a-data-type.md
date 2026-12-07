@@ -119,4 +119,4 @@ the protein and variant flags lack CNV profiles, the download form has no
 separate CNV-profile option, the protein track in the genomic profile is
 disabled, and some project statistics exist in the model but are never computed
 (protein variation and mutation, CNV profiles per chromosome arm, donors per
-diagnosis). These gaps are tracked in Jira.
+diagnosis). These gaps are tracked in dkfz-unite/unite-tracking.

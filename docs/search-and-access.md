@@ -253,7 +253,7 @@ Selected implementation details:
   user; root skips the filter. The same filter currently applies to the
   projects list and detail, which hides private projects from non-members,
   contrary to the owner's rule that every project is visible (only its data is
-  scoped); this is tracked in Jira. Keep this filter for donor/data scoping
+  scoped); this is tracked in dkfz-unite/unite-tracking. Keep this filter for donor/data scoping
   when changing project visibility. The lookup is capped at 10,000 projects. If
   `UserId` is null it returns no projects, even for root, so the caller sees no
   data at all, not even public projects. Today this applies to worker tokens

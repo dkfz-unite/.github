@@ -197,8 +197,8 @@ indexing use. Owner-confirmed rules (2026-10-07):
   and will then probably have to match the instance's build as well.
 
 Each submitted sample declares its `genome`; validation requires `GRCh37` or
-`GRCh38` but does not yet compare it with the instance's build (tracked in
-Jira).
+`GRCh38` but does not yet compare it with the instance's build
+(dkfz-unite/unite-tracking#54).
 [unite-genome-liftover](repository-map.md#additional-local-repositories) is a
 draft for converting data between builds.
 
@@ -246,7 +246,7 @@ The owner explained the following simplification:
    - donor **projects**: **merged**, never replaced; a new donor without
      projects goes to `Other`, which is removed once the donor gets a real
      project; omitted projects leave assignments unchanged (owner, 2026-10-12;
-     tracked in Jira).
+     dkfz-unite/unite-tracking#90).
 
    The omics replacement rules are implemented on `unite-feed-omics`
    `replacement1`; complete IDAT/10x validation was committed as `e650916`.

@@ -156,7 +156,7 @@ persisted comment is the service-reboot one. The status endpoint returns
 an empty body on failure (exit code > 0 → HTTP 500). Other status codes than
 200/500/501 throw and lead to `Failed`. The runner HTTP timeout is 60 minutes.
 The owner wants the failure reason written to the task comment, so users see
-why an analysis failed (2026-10-09; tracked in Jira).
+why an analysis failed (2026-10-09; dkfz-unite/unite-tracking#64).
 
 ## Intended structure for analyses
 
@@ -319,7 +319,7 @@ records and is lost on service restart. When all instance numbers are taken,
 `GetNumber` returns 0 (port 54300, outside the 54301–54399 range). The owner
 considers 99 instances enough. Losing the records on a crash is a defect: the
 viewer data should be kept with the analysis in MongoDB and the task data
-should carry the viewer port (2026-10-09; tracked in Jira).
+should carry the viewer port (2026-10-09; dkfz-unite/unite-tracking#66).
 
 ## Method and repository map
 
@@ -361,7 +361,7 @@ On account deletion, the analyses delete-all endpoint removes tasks and records
 in any status, including running ones. The owner accepts this: there is no
 good way to wait when a user removes the account. Its file cleanup has no
 CNV-profile branch, so CNV-profile working directories remain; that is a defect
-(tracked in Jira).
+(dkfz-unite/unite-tracking#65).
 
 ## Selected implementation references
 

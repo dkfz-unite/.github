@@ -58,5 +58,5 @@ developer-only notes: variables missing from the docs, pitfalls.>
 <Workflow and what it publishes.>
 
 ### Known issues
-Defects are tracked in the private Jira; see the shared Track defects section.
+Defects are tracked in the private `dkfz-unite/unite-tracking`; see the shared Track defects section.
 -->

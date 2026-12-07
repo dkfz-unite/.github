@@ -29,7 +29,7 @@ Continue with the documents relevant to the task below.
 | Find repositories, packages, dependencies, or draft components | [Repository map](docs/repository-map.md) |
 | Write or review code (style, naming, principles) | [Code style and principles](docs/code-style.md) |
 | Decide how to verify a change | [Development validation](docs/development-validation.md) |
-| Look up or record confirmed defects | Private Jira, see [Track defects](AGENTS.md#track-defects) |
+| Look up or record defects and ideas | Private GitHub repository `dkfz-unite/unite-tracking`, see [Track defects](AGENTS.md#track-defects) |
 | Connect a repository or teammate to shared instructions | [Shared documentation setup](docs/shared-documentation.md) |
 | Use or add skills (step-by-step procedures) | [`skills/`](skills), see [Skills](docs/shared-documentation.md#skills) |
 

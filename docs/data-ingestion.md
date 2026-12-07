@@ -162,13 +162,14 @@ least one member from the found cache if all are present. Clear an individual
 file's applicable found/error entries to resubmit it. Rejecting a submission
 in Composer does not change these caches.
 
-Automatic change detection remains proposed (UND-1078). The owner wants to
+Automatic change detection remains proposed (Improvements and Ideas,
+dkfz-unite/unite-tracking#35). The owner wants to
 compare with the last successfully submitted state, without keeping history,
 and treat a resource bundle as one submission. Fingerprinting is undecided:
 size and modification time are inexpensive but may differ between server
 copies; checksums require reading the complete files and are not supplied by
 the owner's servers. Do not describe checksum tracking as implemented. The
-Data Source management UI is a separate planned portal plugin (UND-1079).
+Data Source management UI is a separate planned portal plugin (same epic).
 
 ## Feed validation and data review
 
