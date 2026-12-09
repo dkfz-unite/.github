@@ -47,8 +47,8 @@ third-party dependency.
 
 ### Package versions per consumer
 
-Latest published versions on 2026-11-30: `Unite.Data`/`Unite.Data.Context`
-12.11.0, `Unite.Indices*` 13.10.20, `Unite.Identity.Data` 4.3.0, `Unite.Cache`
+Latest published versions on 2026-12-08: `Unite.Data`/`Unite.Data.Context`
+12.12.0 (adds `UserRepository`, used only by Composer), `Unite.Indices*` 13.10.20, `Unite.Identity.Data` 4.3.0, `Unite.Cache`
 1.3.0, `Unite.Essentials` 1.6.0. `Unite.Cache` targets .NET 6; all other
 repositories target .NET 8. Consumers pin explicit versions, so skew is normal
 and must be checked when changing a shared contract (**bold** = behind latest,
@@ -56,15 +56,15 @@ from `origin/main` project files, rechecked 2026-10-12):
 
 | Consumer | Data.Context | Indices | Cache | Essentials | Essentials.Tsv |
 | --- | --- | --- | --- | --- | --- |
-| composer (`Unite.Composer`) | 12.11.0 | Search 13.10.20 | **1.0.3** | – | 4.2.0 |
-| composer (`Unite.Composer.Download`) | 12.11.0 | – | – | – | 4.2.0 |
-| analysis | 12.11.0 | Search **13.10.19** | **1.0.3** | – | 4.2.0 |
-| identity | 12.11.0 | – | 1.3.0 | 1.6.0 (`Unite.Post`) | – |
-| data-migrations | 12.11.0 | – | – | – | – |
-| feed-donors | 12.11.0 | Context **13.10.4** | **1.0.0** | – | **4.1.0** |
-| feed-images | 12.11.0 | Context **13.10.0** | **1.0.0** | – | 4.2.0 |
-| feed-specimens | 12.11.0 | Context **13.10.0** | **1.0.0** | **1.4.0** | 4.2.0 |
-| feed-omics | 12.11.0 | Context **13.10.0** | **1.2.3** | – | 4.2.0 |
+| composer (`Unite.Composer`) | 12.12.0 | Search 13.10.20 | **1.0.3** | – | 4.2.0 |
+| composer (`Unite.Composer.Download`) | 12.12.0 | – | – | – | 4.2.0 |
+| analysis | **12.11.0** | Search **13.10.19** | **1.0.3** | – | 4.2.0 |
+| identity | **12.11.0** | – | 1.3.0 | 1.6.0 (`Unite.Post`) | – |
+| data-migrations | **12.11.0** | – | – | – | – |
+| feed-donors | **12.11.0** | Context **13.10.4** | **1.0.0** | – | **4.1.0** |
+| feed-images | **12.11.0** | Context **13.10.0** | **1.0.0** | – | 4.2.0 |
+| feed-specimens | **12.11.0** | Context **13.10.0** | **1.0.0** | **1.4.0** | 4.2.0 |
+| feed-omics | **12.11.0** | Context **13.10.0** | **1.2.3** | – | 4.2.0 |
 | data-source | – | – | – | **1.4.0** | 4.2.0 |
 | `Unite.Data.Context`, `Unite.Indices.Search` | – | – | – | **1.4.0** | – |
 

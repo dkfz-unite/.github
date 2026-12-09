@@ -107,7 +107,11 @@ specimen, donor and MR image pages (code-verified 2026-10-08).
 
 **Backend (Composer):** `POST api/specimen/{id}/profile` with
 `GenomicRangesFilterCriteria` (start/end chromosome and position, `density`,
-`male`). `GenomicRangesFilterService` cuts the requested window into bins
+`male`). Chromosome lengths and centromeres follow the installation's genome
+build (`UNITE_GENOME_BUILD`): `ChromosomesService` loads them from Ensembl Data
+(`api/grch{37|38}/chromosomes`, from Ensembl's `seq_region` and `karyotype`
+tables) once and keeps them in memory; the request fails if Ensembl Data is
+unavailable. `GenomicRangesFilterService` cuts the requested window into bins
 (density 512, 1024 or 2048; bins never cross a chromosome boundary), and
 `GenomicProfileService` (`Unite.Composer/Data/Omics/Ranges`) fills them from
 **SQL**, not Elasticsearch:
@@ -115,22 +119,29 @@ specimen, donor and MR image pages (code-verified 2026-10-08).
 | Data | Per bin |
 | --- | --- |
 | Genes | First overlapping gene at least one bin long, with strand; all genes cached in memory for 5 minutes |
+| Proteins | Like genes, with one protein per gene: the protein of the gene's canonical transcript, otherwise the one with the lowest ID; placed by the protein's own coordinates (start to stop codon); cached in memory for 5 minutes |
 | SM | Counts per impact (High, Moderate, Low, Unknown) with reference/alternative base counts; full details when the bin has one variant. Only variants with affected transcripts |
 | CNV | One variant per bin (Loss > Gain > Neutral), consecutive equal bins merged; total copy number, LOH, deletion |
+| CNV profile | Only when the specimen has no CNVs: the profile of the chromosome arm containing the bin's middle (arms split at the centromere; bins inside it stay empty), with gain, loss and neutral fractions. Arms covered below 90% (gain + loss + neutral) are left out and stay blank; real profiles usually cover an arm completely (owner, 2026-12-08) |
 | SV | One variant per bin (ITX > CTX > DEL > DUP > TDUP > INS) |
 | Gene expression | Raw reads, TPM and FPKM (averaged over genes in the bin) |
+| Protein expression | Raw intensity and log2(raw + 1) (averaged over measured proteins in the bin), placed by the measured protein's coordinates, which are often a non-canonical isoform |
 
-Protein expression is implemented in the service but disabled (the calls are
-commented out), and the portal has no track for it yet; how to show it is still
-open. Proteins are produced by genes but do not lie exactly on the DNA axis, so a
-protein track needs its own design. CNV profiles are not part of the profile.
+Protein expression shows log2(raw + 1) rather than the stored normalized value,
+which is centered on the sample median and so negative for about half of the
+proteins (owner, 2026-12-08).
 
 **Frontend:** `unite/Unite.Web/Client/src/visualization/profile`, hosted by
 `domain/_shared/entry/components/tabs/ProfileTab.vue`; the unzoomed profile is
-cached in local storage. Tracks: genes (plus and minus strand), SV, CNV, SM and
-gene expression. Settings: SM by impact or by base change (from/to) with impact
-toggles; CNV and SV on/off; expression as reads, TPM and/or FPKM (FPKM by
-default).
+cached in local storage under a versioned key (`data-service-cache.js`); raise
+the version when the profile response changes, so older cached profiles are
+ignored and removed. Tracks: genes (plus and minus strand), proteins, SV, CNV
+(or CNV profiles, labelled CNVps), SM, gene expression and protein expression. Centromeres (the boundary between the p and q arms, from the
+response's `chromosomes`) are shaded across all tracks. Settings: SM by impact or by base change (from/to) with impact
+toggles; CNV and SV on/off; gene expression as reads, TPM and/or FPKM (FPKM by
+default); CNV profiles coloured as Gain or Loss above an event threshold
+(0.8 by default, the CNV profile analysis' default), otherwise Neutral; protein expression as raw and/or log2 (log2 by default). Gene and
+protein expression share the space above the SM track.
 
 ## Downloads
 

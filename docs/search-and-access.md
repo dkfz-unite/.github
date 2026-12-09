@@ -272,8 +272,18 @@ Selected implementation details:
   combine the precalculated data of the found entries of the searched type.
   A donor search returns donor stats, an image search image stats, and so on.
 - Private-project enforcement is still being completed across services. Any
-  new read path must go through personal criteria; check the private issue
+  new read path must go through personal criteria or, for a single entry read
+  outside search, Composer's `UserAccessService`; check the private issue
   tracker for known gaps before relying on existing paths.
+- `UserAccessService` (Composer) answers whether a user can access a project,
+  donor, image or specimen without Elasticsearch. It applies the same rule
+  from SQL through `UserRepository` (unite-data, by Identity user ID): public
+  projects plus the user's projects; donors through their projects; images and
+  specimens through their donor. Root can access everything and a token without
+  a user ID nothing. Accessible IDs are cached per user for 10 minutes; an ID
+  missing from the cache is checked once more against SQL, and assigning or
+  removing project users, changing `is-public` or deleting data users clears
+  the cache of all users.
 
 Project membership is stored in the domain database: `DataUser{Id, UserId}`
 holds the Identity user ID, and `ProjectUser` links a project to the `DataUser`
