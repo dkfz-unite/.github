@@ -309,7 +309,7 @@ The reviewed analysis context loader starts by selecting IDs through search
 search engine establishes the selection scope; the rest of analysis does not
 require every value to be read from Elasticsearch or over Composer HTTP.
 Analysis selection uses personal criteria since 2026-10-07 (`unite-analysis`
-5300a50, `Unite.Indices.Search` 13.10.19): `RunTask` copies the user ID and root
+5300a50): `RunTask` copies the user ID and root
 flag from the token into each dataset's criteria, and the context loaders call
 `Stats(PersonalSearchCriteria)`. They are stored with the task, so preparation
 and restarts use the scope of the user who created the analysis.

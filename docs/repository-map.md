@@ -45,30 +45,17 @@ than the plain `Unite.Data` project. Consumers may also reference it directly.
 The package table describes ownership and selected dependencies, not every
 third-party dependency.
 
-### Package versions per consumer
+### Package versions
 
-Latest published versions on 2026-12-08: `Unite.Data`/`Unite.Data.Context`
-12.12.0 (adds `UserRepository`, used only by Composer), `Unite.Indices*` 13.10.20, `Unite.Identity.Data` 4.3.0, `Unite.Cache`
-1.3.0, `Unite.Essentials` 1.6.0. `Unite.Cache` targets .NET 6; all other
-repositories target .NET 8. Consumers pin explicit versions, so skew is normal
-and must be checked when changing a shared contract (**bold** = behind latest,
-from `origin/main` project files, rechecked 2026-10-12):
-
-| Consumer | Data.Context | Indices | Cache | Essentials | Essentials.Tsv |
-| --- | --- | --- | --- | --- | --- |
-| composer (`Unite.Composer`) | 12.12.0 | Search 13.10.20 | **1.0.3** | – | 4.2.0 |
-| composer (`Unite.Composer.Download`) | 12.12.0 | – | – | – | 4.2.0 |
-| analysis | **12.11.0** | Search **13.10.19** | **1.0.3** | – | 4.2.0 |
-| identity | **12.11.0** | – | 1.3.0 | 1.6.0 (`Unite.Post`) | – |
-| data-migrations | **12.11.0** | – | – | – | – |
-| feed-donors | **12.11.0** | Context **13.10.4** | **1.0.0** | – | **4.1.0** |
-| feed-images | **12.11.0** | Context **13.10.0** | **1.0.0** | – | 4.2.0 |
-| feed-specimens | **12.11.0** | Context **13.10.0** | **1.0.0** | **1.4.0** | 4.2.0 |
-| feed-omics | **12.11.0** | Context **13.10.0** | **1.2.3** | – | 4.2.0 |
-| data-source | – | – | – | **1.4.0** | 4.2.0 |
-| `Unite.Data.Context`, `Unite.Indices.Search` | – | – | – | **1.4.0** | – |
-
-`unite-identity-data-migrations` uses `Unite.Identity.Data` 4.3.0.
+The shared libraries' current major versions target .NET 11 only (EF Core 11 /
+Npgsql 11, MongoDB.Driver 3), so a consumer can use them only after it targets
+.NET 11 itself. The reverse also holds: a service that targets .NET 11 must use
+them, because C# 14 and later compile `array.Contains(...)` in EF and Mongo
+queries to a span overload that EF Core 8 and MongoDB.Driver 2.x fail on at
+runtime (the build still succeeds). Consumers pin explicit versions, so skew
+between them is normal; read the consumers' project files, not this document,
+for the versions in use, and check them when changing a shared contract (see
+the `publish-library` skill).
 
 `unite-essentials-tsv` and `unite-essentials-http` are not cloned in this
 workspace. TSV's role and nested-model support are owner-confirmed; its package
@@ -103,7 +90,7 @@ User/project authorization remains a separate concern.
 | `unite-identity` | `Identity.Data`, `Data.Context`, `Cache`; `Essentials` in mail helper | Identity PostgreSQL, domain SQL analysis-task cleanup, Mongo saved-user-data cleanup; JWT/session/account lifecycle |
 | `unite` | No UNITE NuGet references in current portal project | Hosts Vue and proxies internal services/viewers; clients consume their APIs |
 | `unite-data-source` | `Essentials`, `Essentials.Tsv` | Source filesystem, persistent tracking files, UNITE feed HTTP APIs and hosted-resource HTTP; no direct portal SQL/search/cache package dependency in the current project |
-| `unite-ensembl-data` | Internal `Ensembl.Data` project | Web wrapper around local Ensembl MySQL reference data |
+| `unite-ensembl-data` | Internal `Ensembl.Data` project | Web wrapper around local Ensembl MySQL reference data, plus UCSC liftOver-based SM/CNV/SV liftover between GRCh37 and GRCh38 |
 | `unite-ensembl-vep` | Web project | VEP process and filesystem reference cache; used by omics annotation |
 | `unite-commands` | Web project | Runs configured scientific commands over HTTP with a process limit; normally embedded in runner containers |
 
@@ -180,32 +167,21 @@ components import it. Those visualizations therefore have a separate repository
 dependency in addition to the portal's Plotly-based views. Inspect its own
 README and `docs/` when changing grids.
 
-## Additional local repositories
+## Additional repositories
 
-These are navigation entries, not a claim that each is active in deployment:
-
-| Repository | What the reviewed files establish | Status |
+| Repository | Role | Status |
 | --- | --- | --- |
-| `unite-crawler` | CLI crawler and data-reader projects, depending on `Essentials.Tsv` | Current source-specific usage not yet confirmed |
-| `odcf-crawler-otp` | ODCF/OTP data crawler CLI and source-format documentation | Integration/deployment details not yet reviewed |
-| `unite-genome-liftover` | Web project for a future genome-reference conversion service | Owner-confirmed draft, not currently used |
-| `unite-jobs` | On GitHub only `README.md` and `LICENSE`; the data/context/migration projects exist only as uncommitted local files in the owner's checkout | Owner-confirmed draft for moving the task system to a separate database |
+| `odcf-crawler-otp` | Data Source crawler for ODCF/OTP data: finds the files and tags each with a feed reader name (`vcf`, `aceseq`, `dkfz-sophia`, `dkfz-rnaseq`) | The only crawler in use; still on .NET 9 by owner decision (2026-12-10) |
 
-The owner plans to move the complete task system into `unite-jobs` with a
-dedicated database. Current task entities/storage and worker flows remain in
-the previously documented domain-data path; the draft's migrations are not
-established as part of the normal platform deployment.
+Other data reaches Data Source through sample sheets that data providers write
+by hand, pointing to the actual files. Owner (2026-12-10): users will not
+follow a prescribed folder structure, so there is no generic crawler.
 
-`unite-genome-liftover` is intended to convert supported omics data between
-GRCh37 and GRCh38 in both directions. The planned use case is separate
-installations for each genome build, with users potentially wanting GRCh37
-data on a GRCh38 instance or vice versa. Conversion would cover what can be
-converted; support for every modality/result type is not established. The
-draft does not change the current per-installation genome-build model or
-provide an already available automatic conversion pipeline.
-
-Questions about repository status can be answered as relevant components are
-reviewed; they need not block navigation through the established main flow.
+Repositories removed on 2026-12-10 as unused: `unite-crawler` (crawler for a
+prescribed folder structure), `odcf-reader` (reader programs, superseded by the
+omics feed's own readers), `unite-mapping` (old model-to-index mapping),
+`unite-jobs` (draft of a separate task-system database) and
+`unite-genome-liftover` (draft; liftover is now part of `unite-ensembl-data`).
 
 ## CI and branches
 
@@ -221,13 +197,13 @@ the old `docker-image.yml` next to `docker-images.yml`.
 | Repositories | `dev`? | Workflow |
 | --- | --- | --- |
 | `unite`*, `unite-identity`*, `unite-composer`*, `unite-analysis`*, `unite-data-source`*, `unite-ensembl-data`*, `unite-feed-donors`*, `unite-feed-images`*, `unite-feed-specimens`*, `unite-feed-omics`* | yes | `docker-images.yml` |
-| `unite-analysis-deg`, `unite-analysis-dm`, `unite-analysis-pcam` | yes | `docker-images.yml`; builds unite-commands into the runner image |
+| `unite-analysis-deg`, `unite-analysis-dm`, `unite-analysis-pcam` | yes | `docker-images.yml`; builds unite-commands (default branch, .NET 11 SDK via `setup-dotnet` `11.0.x`) into the runner image as a self-contained single file |
 | `unite-analysis-dep` | no | `docker-images.yml` |
-| `unite-ensembl-vep`*, `unite-data-migrations`*, `unite-identity-data-migrations`*, `unite-commands`* | no | `docker-images.yml` (new for `unite-commands`, whose Dockerfile now follows the feed layout on the ASP.NET 8.0 runtime image) |
+| `unite-ensembl-vep`*, `unite-data-migrations`*, `unite-identity-data-migrations`*, `unite-commands`* | no | `docker-images.yml` (new for `unite-commands`, whose Dockerfile now follows the feed layout on the ASP.NET 11.0 runtime image) |
 | `unite-data`, `unite-indices`, `unite-identity-data` | no | `publish-nuget.yml` to GitHub Packages |
 | `unite-essentials`, `unite-cache` | no | `publish-nuget.yml`, also triggered on pull requests to `main` without a guard on the push step |
 | `oncogrid` (fork; branches `develop`, `modern`) | no | `publish.yml`: npm package to GitHub Packages on push to `develop` |
-| `unite-env`, `unite-data-source-env`, `unite-crawler`, `odcf-crawler-otp`, `unite-genome-liftover`, `unite-jobs`, `.github` | no | None |
+| `unite-env`, `unite-data-source-env`, `odcf-crawler-otp`, `.github` | no | None |
 
 Some service repositories have no `dev` branch (DEP runner, VEP wrapper,
 commands, both migration repositories). In several repositories `main` contains

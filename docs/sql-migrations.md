@@ -65,9 +65,7 @@ corresponding migration project through either of the owner's usual paths:
 `Unite.Data.Migrations` references `Unite.Data.Context`;
 `Unite.Identity.Data.Migrations` references `Unite.Identity.Data`. Check the
 selected dependency before generating a migration. The migration project and
-application services can otherwise use different model versions. For example,
-on 2026-11-30 domain migrations and the library both pin `Unite.Data.Context`
-12.11.0. Identity migrations and library are both at 4.3.0.
+application services can otherwise use different model versions.
 
 Latest migrations (2026-10-07): domain `20260812084253_DataUserProject`
 (project users and `IsPublic`), identity `20261005091108_Activity` (activity
@@ -89,7 +87,11 @@ the local target through `UNITE_SQL_HOST`, `UNITE_SQL_PORT`, `UNITE_SQL_USER`, a
 `UNITE_SQL_PASSWORD`; when unset, the factories fall back to a local PostgreSQL
 on `localhost:5432` with built-in development defaults. Actual credentials do
 not belong in documentation.
-The reviewed projects target .NET 8 and use EF Design 8.0.11.
+The migration projects target .NET 11 and use EF Core Design 11 (since
+2026-12-09). Since EF Core 9, `Migrate()` and `dotnet ef database update` fail
+when the model differs from the last migration's snapshot; check with
+`dotnet ef migrations has-pending-model-changes` after changing a model or
+upgrading EF Core or Npgsql.
 
 1. Generate a migration with `dotnet ef migrations add <name>`. Prefer a short,
    single-word name where practical.

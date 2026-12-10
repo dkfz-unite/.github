@@ -246,11 +246,6 @@ Composer and Analysis also use the higher-level search package. General
 Essentials and TSV utilities are shared across consumers. Extracting the
 duplicated `JsonHttpClient` into `unite-essentials-http` is planned.
 
-The owner confirmed two draft repositories: `unite-jobs` for moving the task
-system into a dedicated database, and `unite-genome-liftover` for converting
-supported omics data between separate GRCh37/GRCh38 installations. These are
-future directions, not replacements for the documented current flows.
-
 The owner identified [unite-data](https://github.com/dkfz-unite/unite-data) as the
 main repository describing domain data types, entities, and their relationships.
 Use it as the first code entry point when discussing the biomedical data model.

@@ -10,17 +10,17 @@ Consumers pin explicit versions, so a library change reaches a service only
 after a new package is published **and** the service's `PackageReference` is
 updated. Background: `unite-meta/docs/deployment-and-development.md`
 ("Developing shared libraries") and `unite-meta/docs/repository-map.md`
-("Package versions per consumer").
+("Package versions").
 
 ## Libraries
 
 | Repository | Packages (`.csproj` with `<Version>`) | Target |
 | --- | --- | --- |
-| `unite-data` | `Unite.Data`, `Unite.Data.Context` | .NET 8 |
-| `unite-indices` | `Unite.Indices`, `Unite.Indices.Context`, `Unite.Indices.Search` | .NET 8 |
-| `unite-identity-data` | `Unite.Identity.Data` | .NET 8 |
-| `unite-cache` | `Unite.Cache` | .NET 6 |
-| `unite-essentials` | `Unite.Essentials` | .NET 8 |
+| `unite-data` | `Unite.Data`, `Unite.Data.Context` | .NET 11 |
+| `unite-indices` | `Unite.Indices`, `Unite.Indices.Context`, `Unite.Indices.Search` | .NET 11 |
+| `unite-identity-data` | `Unite.Identity.Data` | .NET 11 |
+| `unite-cache` | `Unite.Cache` | .NET 11 |
+| `unite-essentials` | `Unite.Essentials` | .NET 11 |
 
 `Unite.Essentials.Tsv` (`unite-essentials-tsv`) is also used by most services
 but is not checked out in the workspace; ask before changing it.
@@ -45,9 +45,9 @@ version bump publishes **nothing** and does not fail. Always bump.
 
 1. **Check the repository**: on `main`, `git status` clean apart from the
    change, `origin/main` fetched. Read the repository's `AGENTS.md`.
-2. **Find the consumers** of the changed package: the version table in
-   `repository-map.md`, then confirm with a search of `PackageReference` in
-   the workspace (e.g. `grep -rn 'Include="Unite.Data.Context"' --include=*.csproj`).
+2. **Find the consumers** of the changed package and their pinned versions
+   with a search of `PackageReference` in the workspace (e.g.
+   `grep -rn 'Include="Unite.Data.Context"' --include=*.csproj`).
    Note which consumers actually use the changed code.
 3. **Test locally before publishing**: in a consumer, temporarily switch the
    `PackageReference` to the commented `ProjectReference` pointing into the
@@ -68,8 +68,9 @@ version bump publishes **nothing** and does not fail. Always bump.
    `dev`), `dotnet restore` and build, run the affected scenario, commit. NuGet
    restore needs the GitHub Packages source with credentials in the developer's
    NuGet configuration.
-8. **Update the docs**: the version table in `repository-map.md` and the
-   "Shared libraries" section of each updated consumer's `AGENTS.md`.
+8. **Update the docs** only where behavior or compatibility notes change
+   (e.g. a consumer's "Shared libraries" section). Docs do not list package
+   versions; the project files are the source.
 9. **Report** the new version, the consumers updated and those deliberately
    left on older versions, and what was tested.
 

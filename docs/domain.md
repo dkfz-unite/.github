@@ -197,10 +197,12 @@ indexing use. Owner-confirmed rules (2026-10-07):
   and will then probably have to match the instance's build as well.
 
 Each submitted sample declares its `genome`; validation requires `GRCh37` or
-`GRCh38` but does not yet compare it with the instance's build
-(dkfz-unite/unite-tracking#54).
-[unite-genome-liftover](repository-map.md#additional-local-repositories) is a
-draft for converting data between builds.
+`GRCh38`. When an SM, CNV or SV submission's sample genome differs from the
+instance's build, the omics feed lifts the variants over through
+`unite-ensembl-data` before staging; variants that cannot be lifted are not
+integrated (see the feed's `Docs/submission-flow.md`). Other position-based
+data (CNV profiles, gene and protein expression) is not lifted over; its build
+check is tracked in dkfz-unite/unite-tracking#54.
 
 ## Intentional constraints
 
