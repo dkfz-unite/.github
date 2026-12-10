@@ -186,23 +186,23 @@ The genome build (GRCh37 or GRCh38) is a property of the portal instance
 the omics feed and Composer).
 It determines which Ensembl VEP and
 Ensembl Data builds are installed, and therefore which build annotation and
-indexing use. Owner-confirmed rules (2026-10-07):
+indexing use. Owner-confirmed rules (2026-12-10):
 
-- Data integrated by nucleotide position must be in the instance's build:
-  variants (SM, CNV, SV), CNV profiles, and gene and protein expression.
-  Genes and proteins themselves are matched by name or Ensembl ID, but variant
-  positions differ between builds.
-- Loosely integrated data, currently methylation arrays and single-cell RNA, may
-  come from another build. Methylation is planned to be integrated more tightly,
-  and will then probably have to match the instance's build as well.
+- Coordinate-based data is lifted over to the instance's build. Variants (SM,
+  CNV, SV) from the other build are lifted through `unite-ensembl-data` before
+  staging; variants that cannot be lifted are not integrated (see the omics
+  feed's `Docs/submission-flow.md`).
+- Data that is not coordinate-based needs no conversion: gene and protein
+  expression refer to genes and proteins by ID or name, and CNV profiles by
+  chromosome arm.
+- Loosely integrated data, currently methylation arrays and single-cell RNA, is
+  kept as files with metadata. Coordinate-based data integrated more tightly
+  later (methylation is planned) needs liftover as well.
 
-Each submitted sample declares its `genome`; validation requires `GRCh37` or
-`GRCh38`. When an SM, CNV or SV submission's sample genome differs from the
-instance's build, the omics feed lifts the variants over through
-`unite-ensembl-data` before staging; variants that cannot be lifted are not
-integrated (see the feed's `Docs/submission-flow.md`). Other position-based
-data (CNV profiles, gene and protein expression) is not lifted over; its build
-check is tracked in dkfz-unite/unite-tracking#54.
+Each submitted sample declares its `genome` (`GRCh37` or `GRCh38`), which is
+kept as metadata about the submitted data. It is not validated against the
+instance's build: the build is configured once per installation in `.env`, and
+liftover covers the data where the build matters.
 
 ## Intentional constraints
 

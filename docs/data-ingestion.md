@@ -197,17 +197,24 @@ The standard owner-described path is:
 
 1. **Validate at the feed API.** Reject malformed/unsupported input or invalid
    values. Passing validation does not mean data is already integrated.
-2. **Stage the submission.** Store accepted payload/metadata in MongoDB and
+2. **Lift over variants.** For SM, CNV and SV submissions whose target sample
+   genome differs from the instance's build, the omics feed lifts the variants
+   over through `unite-ensembl-data` synchronously. Lifted variants replace the
+   submitted ones; failed variants are kept in `liftover_failures` and not
+   integrated; a submission with no liftable variant is rejected. See
+   [Genome build](domain.md#genome-build) and the feed's
+   `Docs/submission-flow.md`.
+3. **Stage the submission.** Store accepted payload/metadata in MongoDB and
    create a SQL submission task. Writing a SQL task is distinct from writing
    submitted biomedical records into domain tables.
-3. **Administrator review.** Show the pending task and submitted data. Approve
+4. **Administrator review.** Show the pending task and submitted data. Approve
    or reject with a reason.
-4. **Rejection.** Do not integrate the submission. Retain the rejected submission
+5. **Rejection.** Do not integrate the submission. Retain the rejected submission
    and its reason in the task's `Comment`; planned cleanup is not implemented.
    The staged Mongo payload is kept as well. Approve and reject currently check
    only that the task exists, not its status, so the API does not prevent
    approving a previously rejected task.
-5. **Approval and processing.** Mark the task ready. Workers integrate/write
+6. **Approval and processing.** Mark the task ready. Workers integrate/write
    data and schedule relevant follow-up processing and search indexing.
    See the processing pipeline for annotation/indexing. Approval does not imply
    immediate visibility in search.
@@ -226,7 +233,11 @@ flowchart TD
     DS[unite-data-source] --> F
     F --> V{Input valid?}
     V -->|No| ERR[Validation error]
-    V -->|Yes| M[Submission staged in MongoDB]
+    V -->|Yes| LO{SM/CNV/SV from the other build?}
+    LO -->|No| M[Submission staged in MongoDB]
+    LO -->|Yes| LIFT[Liftover through unite-ensembl-data]
+    LIFT -->|Some variants lifted| M
+    LIFT -->|No variant lifted| ERR
     M --> Q[Submission task in SQL]
     Q --> R{Administrator review}
     R -->|Reject| STOP[Rejected with reason; no integration]

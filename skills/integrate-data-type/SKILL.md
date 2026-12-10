@@ -23,8 +23,8 @@ present the whole list at once. Cover at least:
    files with metadata).
 2. The **sample** of the primary assay, its file format, and how the data is
    usually produced (the upstream analysis and its output formats).
-3. Whether the **genome build** matters (position-based data must match the
-   instance's build).
+3. Whether the **genome build** matters (coordinate-based data needs liftover
+   to the instance's build).
 4. The **UNITE format** (TSV and JSON): normalized names, correct terminology,
    lowercase identifiers; which common formats to accept through readers.
 5. **Re-upload semantics** (replace, merge, upsert) per sample or entity.

@@ -31,8 +31,10 @@ decisions in the relevant topic documents. Background:
   UNITE?** For example, somatic mutations: a tumour and a normal DNA sample are
   processed and compared, and the result arrives as VCF. The analysis pipeline
   defines which results to expect and their formats.
-- **Does the genome build matter?** Data integrated by nucleotide position must
-  match the instance's build; see [Genome build](domain.md#genome-build).
+- **Does the genome build matter?** Coordinate-based data has to be lifted
+  over to the instance's build, as variants are; data referring to genes,
+  proteins or chromosome arms needs no conversion. See
+  [Genome build](domain.md#genome-build).
 
 ## 2. Define the UNITE format
 
