@@ -208,7 +208,7 @@ the old `docker-image.yml` next to `docker-images.yml`.
 | `unite`*, `unite-identity`*, `unite-composer`*, `unite-analysis`*, `unite-data-source`*, `unite-ensembl-data`*, `unite-feed-donors`*, `unite-feed-images`*, `unite-feed-specimens`*, `unite-feed-omics`* | yes | `docker-images.yml` |
 | `unite-analysis-deg`, `unite-analysis-dm`, `unite-analysis-pcam` | yes | `docker-images.yml`; builds unite-commands (default branch, .NET 11 SDK via `setup-dotnet` `11.0.x`) into the runner image as a self-contained single file |
 | `unite-analysis-dep`, `unite-analysis-cedp`, `unite-analysis-scell`, `unite-analysis-surv`, `unite-analysis-umapp` | no | `docker-images.yml`; builds unite-commands into the runner image the same way |
-| `docker-rdev-biocmanager`, `docker-rdev-deseq2`, `docker-rdev-minfi` | no | `docker-images.yml` (`docker-rdev-biocmanager` also still has an older `docker-image.yml`) |
+| `docker-rdev-biocmanager`, `docker-rdev-deseq2`, `docker-rdev-minfi` | no | `docker-images.yml` |
 | `unite-ensembl-vep`*, `unite-data-migrations`*, `unite-identity-data-migrations`*, `unite-commands`* | no | `docker-images.yml` (new for `unite-commands`, whose Dockerfile now follows the feed layout on the ASP.NET 11.0 runtime image) |
 | `unite-data`, `unite-indices`, `unite-identity-data` | no | `publish-nuget.yml` to GitHub Packages |
 | `unite-essentials`, `unite-cache` | no | `publish-nuget.yml`, also triggered on pull requests to `main` without a guard on the push step |
