@@ -145,18 +145,26 @@ See [SQL migrations](sql-migrations.md) and
 ## Scientific runners and frontend visualization
 
 The owner-confirmed method map is in
-[Analysis pipeline](analysis-pipeline.md#method-and-repository-map). Only some runner
-sources are currently cloned locally:
+[Analysis pipeline](analysis-pipeline.md#method-and-repository-map).
 
-- Present: `unite-analysis-deg`, `unite-analysis-dep`, `unite-analysis-dm`,
-  `unite-analysis-pcam`. Their contracts are summarized in
+- Runner repositories (each built around `unite-commands`):
+  `unite-analysis-cedp`, `unite-analysis-deg`, `unite-analysis-dep`,
+  `unite-analysis-dm`, `unite-analysis-pcam`, `unite-analysis-scell`,
+  `unite-analysis-surv`, `unite-analysis-umapp`. Contracts of DEG, DEP, DM
+  and PCAM are summarized in
   [Analysis pipeline](analysis-pipeline.md#runner-contracts-local-runner-repositories).
-- Not locally cloned under the owner-provided names: `unite-analysis-surv`,
-  `unite-analysis-umapp`, `unite-analysis-scell`, `unite-analysis-cedp`
-  (deployed by unite-env, port 5314), `unite-analysis-gaf`, and
-  `unite-analysis-cnvp`. unite-env has no applications for GAF or CNVP. GAF/CNV-profile processing
-  in the current Analysis checkout has internal implementations as already
-  documented; owner repository descriptions and current code are distinct.
+- GAF and CNV profiles have no runner repository: `unite-analysis` computes
+  them itself (`Services/Gaf`, `Services/CnvProfile`), and unite-env has no
+  application for them.
+- `unite-analysis-pcae` (PCA of expression profiles) is planned and not yet
+  implemented: the repository holds only a README, and `unite-analysis` has no
+  service for it.
+- Base images for the R runners, published to GHCR as `:latest`:
+  `docker-rdev-biocmanager` (Ubuntu with R and BiocManager; used by DEP, UMAPP
+  and CEDP), `docker-rdev-deseq2` (adds DESeq2; used by DEG) and
+  `docker-rdev-minfi` (adds minfi; used by DM and PCAM). The latter two build
+  on `docker-rdev-biocmanager`. The Python runners (survival, Scell) use
+  `python:3.10-slim`.
 - `unite-cellxgene` is not cloned locally. The environment references its image
   and the owner explained the fork/viewer behavior.
 
@@ -172,6 +180,7 @@ README and `docs/` when changing grids.
 | Repository | Role | Status |
 | --- | --- | --- |
 | `odcf-crawler-otp` | Data Source crawler for ODCF/OTP data: finds the files and tags each with a feed reader name (`vcf`, `aceseq`, `dkfz-sophia`, `dkfz-rnaseq`) | The only crawler in use; still on .NET 9 by owner decision (2026-12-10) |
+| `unite-dataset-dev` | Private small test dataset for local development, in the Data Source layout: `<type>.tsv` sample sheets per omics type plus donor, specimen, image and omics files | Local testing only |
 
 Other data reaches Data Source through sample sheets that data providers write
 by hand, pointing to the actual files. Owner (2026-12-10): users will not
@@ -198,12 +207,14 @@ the old `docker-image.yml` next to `docker-images.yml`.
 | --- | --- | --- |
 | `unite`*, `unite-identity`*, `unite-composer`*, `unite-analysis`*, `unite-data-source`*, `unite-ensembl-data`*, `unite-feed-donors`*, `unite-feed-images`*, `unite-feed-specimens`*, `unite-feed-omics`* | yes | `docker-images.yml` |
 | `unite-analysis-deg`, `unite-analysis-dm`, `unite-analysis-pcam` | yes | `docker-images.yml`; builds unite-commands (default branch, .NET 11 SDK via `setup-dotnet` `11.0.x`) into the runner image as a self-contained single file |
-| `unite-analysis-dep` | no | `docker-images.yml` |
+| `unite-analysis-dep`, `unite-analysis-cedp`, `unite-analysis-scell`, `unite-analysis-surv`, `unite-analysis-umapp` | no | `docker-images.yml`; builds unite-commands into the runner image the same way |
+| `docker-rdev-biocmanager`, `docker-rdev-deseq2`, `docker-rdev-minfi` | no | `docker-images.yml` (`docker-rdev-biocmanager` also still has an older `docker-image.yml`) |
 | `unite-ensembl-vep`*, `unite-data-migrations`*, `unite-identity-data-migrations`*, `unite-commands`* | no | `docker-images.yml` (new for `unite-commands`, whose Dockerfile now follows the feed layout on the ASP.NET 11.0 runtime image) |
 | `unite-data`, `unite-indices`, `unite-identity-data` | no | `publish-nuget.yml` to GitHub Packages |
 | `unite-essentials`, `unite-cache` | no | `publish-nuget.yml`, also triggered on pull requests to `main` without a guard on the push step |
 | `oncogrid` (fork; branches `develop`, `modern`) | no | `publish.yml`: npm package to GitHub Packages on push to `develop` |
-| `unite-env`, `unite-data-source-env`, `odcf-crawler-otp`, `.github` | no | None |
+| `unite-env`, `unite-data-source-env`, `odcf-crawler-otp`, `unite-dataset-dev`, `.github` | no | None |
+| `unite-analysis-pcae` | yes | None (README only) |
 
 Some service repositories have no `dev` branch (DEP runner, VEP wrapper,
 commands, both migration repositories). In several repositories `main` contains

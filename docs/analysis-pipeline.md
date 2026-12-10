@@ -329,11 +329,10 @@ visualization dependency alongside Plotly, not a scientific runner or NuGet
 package. See the [Repository map](repository-map.md#scientific-runners-and-frontend-visualization)
 for source locations and local checkout coverage.
 
-Runner repository names below were supplied by the owner. Some are not cloned
-in this workspace; this list does not establish that each local implementation
-currently invokes that repository as an external runner.
+GAF and CNV profiles are computed inside `unite-analysis`; the other methods
+run in their runner repository's container.
 
-| Method | Owner-provided repository | Service area in `unite-analysis` |
+| Method | Runner repository | Service area in `unite-analysis` |
 | --- | --- | --- |
 | Kaplan–Meier survival estimation | `unite-analysis-surv` | `Services/Surv` |
 | Differential gene expression | `unite-analysis-deg` | `Services/Deg` |
@@ -342,9 +341,10 @@ currently invokes that repository as an external runner.
 | Differential protein expression | `unite-analysis-dep` | `Services/Dep` |
 | UMAP of protein expression profiles | `unite-analysis-umapp` | `Services/Umapp` |
 | scRNA dataset creation | `unite-analysis-scell` | `Services/Scell` |
-| Gene alteration frequency / oncogrid | `unite-analysis-gaf` | `Services/Gaf` |
-| CNV profiles grid / oncogrid | `unite-analysis-cnvp` | `Services/CnvProfile` |
-| Protein expression distribution per condition | `unite-analysis-cedp` (not cloned; image in unite-env, port 5314) | `Services/Cedp` |
+| Gene alteration frequency / oncogrid | none (computed in `unite-analysis`) | `Services/Gaf` |
+| CNV profiles grid / oncogrid | none (computed in `unite-analysis`) | `Services/CnvProfile` |
+| Protein expression distribution per condition | `unite-analysis-cedp` (unite-env, port 5314) | `Services/Cedp` |
+| PCA of expression profiles (planned, not implemented) | `unite-analysis-pcae` | none yet |
 
 CEDP (`cedp` = 10, merged 2026-08-14) is fully wired: API route
 `POST api/analysis/cedp`, preparing/processing/load/download/delete branches,
@@ -383,5 +383,5 @@ analysis service and the local runners were reviewed with the owner
 (2026-10-09 to 2026-10-12); method details are in the
 [`unite-analysis` docs](https://github.com/dkfz-unite/unite-analysis/blob/main/Docs/api.md)
 and the runner READMEs. Open: the analysis template (sample identifier names,
-archive contents), and the runners not cloned locally (survival, UMAPP, Scell,
-CEDP).
+archive contents), and the contracts of the survival, UMAPP, Scell and CEDP
+runners, which have not been reviewed yet.
